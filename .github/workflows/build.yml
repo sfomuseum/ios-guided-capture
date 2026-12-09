@@ -1,0 +1,22 @@
+name: build-ipa
+on:
+  workflow_dispatch:
+  push:
+    branches: [build-ipa]
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned
+        run: |
+          xcodebuild -version
+          xcodebuild -project GuidedCapture.xcodeproj -scheme GuidedCapture -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+      - name: Package IPA
+        run: |
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/*.app Payload/
+          zip -qr GuidedCapture.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: GuidedCapture-ipa, path: GuidedCapture.ipa }
