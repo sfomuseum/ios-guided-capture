@@ -5,7 +5,7 @@ on:
     branches: [build-ipa]
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: Build unsigned
